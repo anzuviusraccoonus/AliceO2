@@ -1,5 +1,5 @@
 #ifndef ALICEO2_FOCAL_RAWDECODERSPEC_H
-#define ALICEO2_FOCAL_RAWDEOCDERSPEC_H
+#define ALICEO2_FOCAL_RAWDECODERSPEC_H
 
 #include "FOCALReconstruction/Decoder.h"
 #include "Framework/DataProcessorSpec.h"
