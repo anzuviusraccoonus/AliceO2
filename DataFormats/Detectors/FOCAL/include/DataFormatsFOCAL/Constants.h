@@ -19,6 +19,8 @@ constexpr int PADS_NLAYERS = 20;
 constexpr int PIXELS_NLAYERS = 2;
 constexpr int PADLAYER_WINDOW_LENGTH = 20;
 
+constexpr int NUM_GBTLINKS_PER_CRU = 24;
+
 } // namespace o2::focal::constants
 
 #endif // ALICEO2_FOCAL_CONSTANTS_H

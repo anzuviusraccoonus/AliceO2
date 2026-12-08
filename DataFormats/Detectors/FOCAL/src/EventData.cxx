@@ -3,26 +3,54 @@
 using namespace o2::focal;
 using namespace o2::focal::readout;
 
-SampleData::SampleData(int numLinks)
-  : gbtLinks(numLinks) {}
-
-EventData::EventData(int numLinks) 
-  : mNumGBTLinks(numLinks) {}
-
-void EventData::addSample() {
-  mSamples.emplace_back(mNumGBTLinks);
+readout::GBTLink& CRUSample::getGBTLink(size_t idx) {
+  return mGBTLinks.at(idx);
 }
 
-std::vector<readout::GBTLink>& EventData::getData(size_t sampleIndex) {
-  return mSamples.at(sampleIndex).gbtLinks;
+const readout::GBTLink& CRUSample::getGBTLink(size_t idx) const {
+  return mGBTLinks.at(idx);
 }
 
-const std::vector<readout::GBTLink>& EventData::getData(size_t sampleIndex) const {
-  return mSamples.at(sampleIndex).gbtLinks;
+
+void CRUData::addSample() {
+  mSamples.emplace_back();
 }
 
-size_t EventData::getNumberOfSamples() const {
+CRUSample& CRUData::getSample(size_t idx) {
+  return mSamples.at(idx);
+}
+
+size_t CRUData::getNumberOfSamples() const {
   return mSamples.size();
+}
+
+void CRUData::setInteractionRecord(o2::InteractionRecord ir) {
+  mInteractionRecord = ir;
+}
+
+const o2::InteractionRecord& CRUData::getInteractionRecord() const {
+  return mInteractionRecord;
+}
+
+
+CRUSample& Sample::getCRU(size_t idx) {
+  return mCRUs.at(idx);
+}
+
+const CRUSample& Sample::getCRU(size_t idx) const {
+  return mCRUs.at(idx);
+}
+
+
+void EventData::addCRUData(size_t cruID, CRUData&& data) {
+  const size_t nSamples = data.getNumberOfSamples();
+  if (mSamples.size() < nSamples) {
+    mSamples.resize(nSamples);
+  }
+
+  for (size_t i = 0; i < nSamples; ++i) {
+    mSamples[i].getCRU(cruID) = std::move(data.getSample(i));
+  }
 }
 
 void EventData::setInteractionRecord(o2::InteractionRecord ir) {
@@ -33,30 +61,10 @@ const o2::InteractionRecord& EventData::getInteractionRecord() const {
   return mInteractionRecord;
 }
 
-CombinedEventData::CombinedEventData(size_t numCRULinks)
-  : mCRUData(numCRULinks) {
+const Sample& EventData::getSample(size_t idx) const {
+  return mSamples[idx];
 }
 
-void CombinedEventData::addCRUData(size_t cruID, EventData event) {
-  if (mCRUData.at(cruID).getNumberOfSamples() > 0) {
-    throw std::runtime_error("Duplicate CRU event!");
-  }
-
-  mCRUData[cruID] = std::move(event);
-}
-
-void CombinedEventData::setInteractionRecord(o2::InteractionRecord ir) {
-  mInteractionRecord = ir;
-}
-
-const o2::InteractionRecord& CombinedEventData::getInteractionRecord() const {
-  return mInteractionRecord;
-}
-
-const EventData& CombinedEventData::getCRUData(size_t cruID) const {
-  return mCRUData.at(cruID);
-}
-
-const std::vector<EventData>& CombinedEventData::getCRUData() const {
-  return mCRUData;
+const size_t EventData::getNumberOfSamples() const {
+  return mSamples.size();
 }

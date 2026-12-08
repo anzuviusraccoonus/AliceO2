@@ -9,14 +9,6 @@
 using namespace o2::focal;
 using namespace o2::focal::readout;
 
-Decoder::Decoder(int numLinks) : mNumGBTLinks(numLinks) {
-  for (int i = 0; i < numLinks; ++i) {
-    mLinkContexts.push_back(GBTLinkContext());
-  }
-
-  reset();
-}
-
 void Decoder::reset() {
   mEvents.clear();
   mCurrentEvent = nullptr;
@@ -29,7 +21,7 @@ void Decoder::prepareNewEvent(const GBTLine& triggerLine) {
     ctx.samples = 0;
   }
 
-  mEvents.emplace_back(mNumGBTLinks);
+  mEvents.emplace_back();
   mCurrentEvent = &(mEvents.back());
   mCurrentEvent->setInteractionRecord(o2::InteractionRecord(triggerLine.words[1],
                                                            triggerLine.words[3]));
@@ -106,7 +98,7 @@ void Decoder::processLine(const GBTLine& line) {
 
       // Anything else is considered data to be parsed
       else {
-        mCurrentEvent->getData(ctx.samples).at(linkID).fillData(line, ctx.lines++);
+        mCurrentEvent->getSample(ctx.samples).getGBTLink(linkID).fillData(line, ctx.lines++);
         break;
       }
 
@@ -117,7 +109,7 @@ void Decoder::processLine(const GBTLine& line) {
       // and this doesn't take into account that some data links might contain debug 
       // data instead of real data, as is the case with HCal test-beam, for example.
       // (That will cause a lot of error messages - TODO: do something about this)
-      auto& gbt = mCurrentEvent->getData(ctx.samples).at(linkID);
+      auto& gbt = mCurrentEvent->getSample(ctx.samples).getGBTLink(linkID);
       for (int j = 0; j < 2; ++j) { // ignore ROC index 2 with HCal TB data
         auto& roc = gbt.getROC(j);
         for (int k = 0; k < 2; ++k) {
@@ -125,12 +117,7 @@ void Decoder::processLine(const GBTLine& line) {
           checkCRC(lnk);
         }
       }
-
-      //auto datalinks = mCurrentEvent->getData(ctx.samples).at(linkID).getDataLinks();
-      //for (readout::DataLink& link : datalinks) {
-      //  checkCRC(link);
-      //}
-
+      
       ++ctx.samples;
       ctx.lines = 0;
       ctx.state = GBTLinkContext::State::WaitingForFrame;
@@ -145,14 +132,18 @@ void Decoder::processLine(const GBTLine& line) {
   }
 }
 
-const EventData& Decoder::getEvent() const {
+const CRUData& Decoder::getEvent() const {
   return mEvents.back();
 }
 
-const EventData& Decoder::getEvent(int index) const {
+const CRUData& Decoder::getEvent(int index) const {
   return mEvents[index];
 }
 
-const std::vector<EventData>& Decoder::getEvents() const {
+const std::vector<CRUData>& Decoder::getEvents() const {
   return mEvents;
+}
+
+std::vector<CRUData> Decoder::takeEvents() {
+  return std::exchange(mEvents, {});
 }

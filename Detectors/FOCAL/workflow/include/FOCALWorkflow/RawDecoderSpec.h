@@ -22,7 +22,7 @@ class RawDecoderSpec : public framework::Task {
   private:
     void prepareOutput();
     void sendOutput(framework::ProcessingContext& ctx);
-    void addEvent(size_t cruID, EventData event);
+    void addEvent(size_t cruID, CRUData&& event);
 
     bool mDebugMode;
 
@@ -32,10 +32,10 @@ class RawDecoderSpec : public framework::Task {
 
     // Container for per-CRU event data such that they can be combined later
     // via their interaction records. Currently just for single detector
-    std::map<o2::InteractionRecord, CombinedEventData> mPendingEvents;
+    std::map<o2::InteractionRecord, EventData> mPendingEvents;
 
     // Container for combined event data (for one detector) to send
-    std::vector<CombinedEventData> mOutputEvents;
+    std::vector<EventData> mOutputEvents;
 };
 
 framework::DataProcessorSpec getRawDecoderSpec(bool debug);
