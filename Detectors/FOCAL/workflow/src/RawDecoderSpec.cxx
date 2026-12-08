@@ -11,9 +11,9 @@ using namespace o2::focal;
 using namespace o2::framework;
 
 void RawDecoderSpec::init(InitContext& ctx) {
-  // TODO: un-hardcode # of CRUs and GBT links
+  // TODO: un-hardcode # of CRUs
   for (int i = 0; i < 4; ++i) {
-    mDecoders.push_back(Decoder{2});
+    mDecoders.emplace_back();
   }
 }
 
@@ -87,11 +87,11 @@ void RawDecoderSpec::run(ProcessingContext& ctx) {
     }
   }
 
-  int d = 0;
-  for (const Decoder& decoder : mDecoders) {
-    const std::vector<EventData>& events = decoder.getEvents();
-    for (const EventData& event : events) {
-      addEvent(d, event);
+  size_t d = 0;
+  for (Decoder& decoder : mDecoders) {
+    std::vector<CRUData> events = decoder.takeEvents();
+    for (auto& event : events) {
+      addEvent(d, std::move(event));
     }
 
     ++d;
@@ -105,25 +105,23 @@ void RawDecoderSpec::endOfStream(EndOfStreamContext& ctx) {
 }
 
 void RawDecoderSpec::sendOutput(ProcessingContext& ctx) {
-  ctx.outputs().snapshot(Output{o2::header::gDataOriginFOC, "EVENTDATA", 0},
-                         mOutputEvents);
+
+  // Send events individually rather than as a collection to avoid
+  // sending a message that's too large
+  for (const auto& ev : mOutputEvents) {
+    ctx.outputs().snapshot(Output{o2::header::gDataOriginFOC, "EVENTDATA", 0},
+                           ev);
+  }
 
   mOutputEvents.clear();
 }
 
-void RawDecoderSpec::addEvent(size_t cruID, EventData event) {
+void RawDecoderSpec::addEvent(size_t cruID, CRUData&& event) {
   const auto ir = event.getInteractionRecord();
-  auto [it, inserted] = mPendingEvents.try_emplace(ir, 4);
+  auto [it, inserted] = mPendingEvents.try_emplace(ir);
   auto& combinedEvent = it->second;
   if (inserted) {
     combinedEvent.setInteractionRecord(ir);
-  }
-
-  if (combinedEvent.getCRUData(cruID).getNumberOfSamples() > 0) {
-    std::cout << "WARNING: duplicate event from CRU " << cruID
-              << " for IR " << ir
-              << std::endl;
-    return;
   }
 
   combinedEvent.addCRUData(cruID, std::move(event));
@@ -131,10 +129,10 @@ void RawDecoderSpec::addEvent(size_t cruID, EventData event) {
 
 void RawDecoderSpec::prepareOutput() {
   mOutputEvents.clear();
-  for (auto& [ir, event] : mPendingEvents) {
-    mOutputEvents.push_back(std::move(event));
+  mOutputEvents.reserve(mPendingEvents.size());
+  for (auto& entry : mPendingEvents) {
+    mOutputEvents.push_back(std::move(entry.second));
   }
-  
   mPendingEvents.clear();
 }
 

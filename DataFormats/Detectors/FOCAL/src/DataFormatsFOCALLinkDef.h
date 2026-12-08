@@ -42,13 +42,15 @@
 #pragma link C++ struct o2::focal::DAQDataWord + ;
 #pragma link C++ struct o2::focal::GBTLine + ;
 
-#pragma link C++ class o2::focal::SampleData + ;
-#pragma link C++ class std::vector < o2::focal::SampleData> + ;
+#pragma link C++ class o2::focal::Sample + ;
+#pragma link C++ class std::vector < o2::focal::Sample> + ;
 #pragma link C++ class o2::focal::EventData + ;
 #pragma link C++ class std::vector < o2::focal::EventData> + ;
 
-#pragma link C++ class o2::focal::CombinedEventData +;
-#pragma link C++ class std::vector < o2::focal::CombinedEventData > +;
+#pragma link C++ class o2::focal::CRUSample + ;
+#pragma link C++ class std::vector < o2::focal::CRUSample> + ;
+#pragma link C++ class o2::focal::CRUData + ;
+#pragma link C++ class std::vector < o2::focal::CRUData> + ;
 
 #pragma link C++ namespace o2::focal::records;
 

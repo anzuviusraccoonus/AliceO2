@@ -4,6 +4,7 @@
 #include <span>
 #include <vector>
 
+#include "DataFormatsFOCAL/Constants.h"
 #include "DataFormatsFOCAL/DataStructs.h"
 #include "DataFormatsFOCAL/Readout.h"
 #include "DataFormatsFOCAL/EventData.h"
@@ -32,7 +33,7 @@ struct GBTLinkContext {
 /// \brief Decoder algorithm for H2GCROC payload data
 class Decoder {
   public:
-    Decoder(int numLinks);
+    Decoder() = default;
     ~Decoder() = default;
 
     /// \brief Reset the decoder to initial state
@@ -46,25 +47,26 @@ class Decoder {
     void decodeBuffer(std::span<const char> buffer);
 
     /// \brief Get the decoded data for the last decoded event
-    const EventData& getEvent() const;
+    const CRUData& getEvent() const;
 
     /// \brief Get the decoded data for a specific event
-    const EventData& getEvent(int index) const;
+    const CRUData& getEvent(int index) const;
 
     /// \brief Get the decoded data for all events
-    const std::vector<EventData>& getEvents() const;
+    const std::vector<CRUData>& getEvents() const;
 
     bool checkCRC(const readout::DataLink&);
+
+    std::vector<CRUData> takeEvents();
   
   private:
     void processLine(const GBTLine& line);
     void prepareNewEvent(const GBTLine& triggerLine);
 
-    std::vector<GBTLinkContext> mLinkContexts = {};
+    std::array<GBTLinkContext, constants::NUM_GBTLINKS_PER_CRU> mLinkContexts;
 
-    uint8_t mNumGBTLinks;
-    EventData* mCurrentEvent;
-    std::vector<EventData> mEvents;
+    CRUData* mCurrentEvent;
+    std::vector<CRUData> mEvents;
 };
 
 } // namespace o2::focal

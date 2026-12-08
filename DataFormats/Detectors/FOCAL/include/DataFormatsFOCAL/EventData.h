@@ -5,76 +5,67 @@
 #include <vector>
 
 #include "CommonDataFormat/InteractionRecord.h"
+#include "DataFormatsFOCAL/Constants.h"
 #include "DataFormatsFOCAL/Readout.h"
 
 namespace o2::focal
 {
 
-/// \class SampleData
-/// \brief One sample (complete readout) of an event and it's associated link data
-class SampleData {
+class CRUSample {
   public:
-    SampleData() = default;
-    SampleData(int numLinks);
+    readout::GBTLink& getGBTLink(size_t idx);
+    const readout::GBTLink& getGBTLink(size_t idx) const;
 
-    std::vector<readout::GBTLink> gbtLinks;
+  private:
+    std::array<readout::GBTLink, constants::NUM_GBTLINKS_PER_CRU> mGBTLinks;
 
-  ClassDefNV(SampleData, 1);
+  ClassDefNV(CRUSample, 1);
 };
 
-/// \class EventData
-/// \brief Simple class representing an event, a number of samples, and associated link data
-class EventData {
+class CRUData {
   public:
-    EventData() = default;
-    EventData(int numLinks);
-
-    /// \brief Adds a new sample with mNumGBTLinks number of links to hold data
     void addSample();
 
-    /// \brief Get read-out data for specified sample index
-    /// \param sampleIndex Index of sample to get data from (default: 0)
-    /// \return Reference to vector of GBTLinks for specified sample
-    /// Use this function to access parsed event data from different samples.
-    /// In case the H2GCROC are ran in normal mode, there is only one sample
-    /// recorded; then one can simply use ::getData() instead.
-    std::vector<readout::GBTLink>& getData(size_t sampleIndex = 0);
-    const std::vector<readout::GBTLink>& getData(size_t sampleIndex = 0) const;
-
-    /// \brief Get the number of samples available in this event
-    /// Will return the size of mSamples; the number of samples set up in this event.
-    /// It does not guarantee that (all of) those samples are filled or complete.
+    CRUSample& getSample(size_t idx);
     size_t getNumberOfSamples() const;
-    
+
     void setInteractionRecord(o2::InteractionRecord ir);
     const o2::InteractionRecord& getInteractionRecord() const;
 
   private:
-    int mNumGBTLinks = 0;
-    std::vector<SampleData> mSamples;
+    std::vector<CRUSample> mSamples;
+    o2::InteractionRecord mInteractionRecord;
+
+  ClassDefNV(CRUData, 1);
+};
+
+class Sample {
+  public:
+    CRUSample& getCRU(size_t idx);
+    const CRUSample& getCRU(size_t idx) const;
+
+  private:
+    std::array<CRUSample, 4> mCRUs; // TODO: figure out how to deal with # of CRUs
+
+  ClassDefNV(Sample, 1);
+};
+
+class EventData {
+  public:
+    void addCRUData(size_t cruID, CRUData&& data);
+
+    void setInteractionRecord(o2::InteractionRecord ir);
+    const o2::InteractionRecord& getInteractionRecord() const;
+
+    const Sample& getSample(size_t idx) const;
+
+    const size_t getNumberOfSamples() const;
+
+  private:
+    std::vector<Sample> mSamples;
     o2::InteractionRecord mInteractionRecord;
 
   ClassDefNV(EventData, 1);
-};
-
-class CombinedEventData {
-  public:
-    CombinedEventData() = default;
-    CombinedEventData(size_t numCRULinks);
-
-    void addCRUData(size_t cruID, EventData event);
-
-    const EventData& getCRUData(size_t cruID) const;
-    const std::vector<EventData>& getCRUData() const;
-
-    void setInteractionRecord(o2::InteractionRecord ir);
-    const o2::InteractionRecord& getInteractionRecord() const;
-
-  private:
-    o2::InteractionRecord mInteractionRecord;
-    std::vector<EventData> mCRUData;
-
-  ClassDefNV(CombinedEventData, 1);
 };
 
 } // namespace o2::focal
