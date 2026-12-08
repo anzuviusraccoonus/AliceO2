@@ -12,8 +12,8 @@ namespace o2::focal::records
 {
 
 struct DataLinkRecord {
-  uint8_t cruIndex;
   uint8_t sampleIndex;
+  uint8_t cruIndex;
   uint8_t gbtIndex;
   uint8_t readoutChipIndex;
   uint8_t dataLinkIndex;
@@ -27,8 +27,8 @@ struct DataLinkRecord {
 };
 
 struct ChannelRecord {
-  uint8_t cruIndex;
   uint8_t sampleIndex;
+  uint8_t cruIndex;
   uint8_t gbtIndex;
   uint8_t readoutChipIndex;
   uint8_t dataLinkIndex;
@@ -55,7 +55,7 @@ struct Event {
   ClassDefNV(Event, 1);
 };
 
-void flattenEvent(const CombinedEventData& input, records::Event& output);
+void flattenEvent(const EventData& input, records::Event& output);
 
 } // namespace o2::focal::records
 

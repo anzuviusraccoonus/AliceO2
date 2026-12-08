@@ -8,6 +8,9 @@
 #include "Framework/DataProcessorSpec.h"
 #include "Framework/Task.h"
 
+#include "DataFormatsFOCAL/EventData.h"
+#include "DataFormatsFOCAL/ROOTEventRecords.h"
+
 namespace o2::focal
 {
 
@@ -23,6 +26,7 @@ class RootifierSpec : public framework::Task {
   private:
     TFile* mFile;
     TTree* mTree;
+    records::Event mEventRecord;
 };
 
 framework::DataProcessorSpec getRootifierSpec();

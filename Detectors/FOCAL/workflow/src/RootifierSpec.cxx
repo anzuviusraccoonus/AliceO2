@@ -4,9 +4,7 @@
 #include "Framework/DataRefUtils.h"
 #include "Framework/InputRecordWalker.h"
 
-#include "DataFormatsFOCAL/EventData.h"
 #include "DataFormatsFOCAL/Readout.h"
-#include "DataFormatsFOCAL/ROOTEventRecords.h"
 #include "FOCALWorkflow/RootifierSpec.h"
 
 using namespace o2::focal;
@@ -15,25 +13,23 @@ using namespace o2::framework;
 void RootifierSpec::init(InitContext& ctx) {
   mFile = new TFile("focalevents.root", "RECREATE");
   mTree = new TTree("qa", "description goes here");
+  
+  mTree->Branch("datalinks", &mEventRecord.dataLinks);
+  mTree->Branch("channels", &mEventRecord.channels);
 }
 
 void RootifierSpec::run(ProcessingContext& ctx) {
-  const auto& events = ctx.inputs().get<std::vector<CombinedEventData>>("hcaldata");
+  auto numParts = ctx.inputs().getNofParts(ctx.inputs().getPos("hcaldata"));
 
-  records::Event eventRecord;
-
-  mTree->Branch("datalinks", &eventRecord.dataLinks);
-  mTree->Branch("channels", &eventRecord.channels);
-
-  for (const auto& event : events) {
-    records::flattenEvent(event, eventRecord);
+  for (size_t i = 0; i < numParts; ++i) {
+    auto event = ctx.inputs().get<EventData*>("hcaldata", i);
+    records::flattenEvent(*event, mEventRecord);
     mTree->Fill();
   }
-
-  mTree->Write();
 }
 
 void RootifierSpec::endOfStream(EndOfStreamContext& ctx) {
+  mTree->Write();
   mFile->Close();
 }
 

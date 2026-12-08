@@ -1,43 +1,43 @@
-#include "DataFormatsFOCAL/EventData.h"
 #include "DataFormatsFOCAL/Readout.h"
 #include "DataFormatsFOCAL/ROOTEventRecords.h"
 
 using namespace o2::focal;
 using namespace o2::focal::readout;
 
-void records::flattenEvent(const CombinedEventData& input, records::Event& output) {
+void records::flattenEvent(const EventData& input, records::Event& output) {
   output.clear();
 
-  const std::vector<EventData>& cruData = input.getCRUData();
-  for (size_t cru = 0; cru < cruData.size(); ++cru) {
-    const EventData& data = cruData[cru];
+  for (size_t sample = 0; sample < input.getNumberOfSamples(); ++sample) {
+    const Sample& sampleData = input.getSample(sample);
 
-    for (size_t sample = 0; sample < data.getNumberOfSamples(); ++sample) {
-      const auto& sampleData = data.getData(sample);
+    for (size_t cru = 0; cru < 4; ++cru) { // TODO: figure out how to deal with # of CRUs
+      const CRUSample& cruData = sampleData.getCRU(cru);
 
-      for (size_t gbt = 0; gbt < sampleData.size(); ++gbt) {
-        const GBTLink& gbtLink = sampleData[gbt];
+      for (size_t gbt = 0; gbt < constants::NUM_GBTLINKS_PER_CRU; ++gbt) {
+        const GBTLink& gbtData = cruData.getGBTLink(gbt);
 
-        for (size_t roc = 0; roc < 3; ++roc) {
-          const ReadoutChip& readoutChip = gbtLink.getROC(roc);
+        for (size_t roc = 0; roc < GBTLink::NUM_READOUTCHIPS; ++roc) {
+          const ReadoutChip& rocData = gbtData.getROC(roc);
 
-          for (size_t link = 0; link < 2; ++link) {
-            const DataLink& datalink = readoutChip.getDataLink(link);
-            output.dataLinks.push_back({cru,
-                                        sample,
+          for (size_t link = 0; link < ReadoutChip::NUM_DATALINKS; ++link) {
+            const DataLink& linkData = rocData.getDataLink(link);
+
+            output.dataLinks.push_back({sample,
+                                        cru,
                                         gbt,
                                         roc,
                                         link,
-                                        datalink.getHeader(),
-                                        datalink.getCommonMode(),
-                                        datalink.getCalibration(),
-                                        datalink.getCRC()
+                                        linkData.getHeader(),
+                                        linkData.getCommonMode(),
+                                        linkData.getCalibration(),
+                                        linkData.getCRC()
                                         });
 
-            for (size_t chn = 0; chn < 36; ++chn) {
-              const DAQDataWord& channel = datalink.getChannel(chn);
-              output.channels.push_back({cru,
-                                         sample,
+            for (size_t chn = 0; chn < DataLink::NUM_CHANNELS; ++chn) {
+              const DAQDataWord& channel = linkData.getChannel(chn);
+
+              output.channels.push_back({sample,
+                                         cru,
                                          gbt,
                                          roc,
                                          link,
