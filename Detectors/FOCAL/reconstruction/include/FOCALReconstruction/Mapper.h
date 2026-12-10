@@ -13,14 +13,13 @@ namespace o2::focal
 class Mapper {
   public:
     Mapper(const std::string mapping);
-    ~Mapper();
 
     void init(const std::string mapping);
 
-    int8_t getRow(int gbtlink, int roc, int datalink, int channel) const;
-    int8_t getCol(int gbtlink, int roc, int datalink, int channel) const;
+    int8_t getRow(int cru, int gbt, int roc, int link, int chn) const;
+    int8_t getCol(int cru, int gbt, int roc, int link, int chn) const;
 
-    std::pair<int8_t, int8_t> getRowCol(int gbtlink, int roc, int datalink, int channel) const;
+    std::pair<int8_t, int8_t> getRowCol(int cru, int gbt, int roc, int link, int chn) const;
 
   private:
 
@@ -29,14 +28,17 @@ class Mapper {
     using DataLinkChannels    = std::array<ChannelCoordinates,  readout::DataLink::NUM_CHANNELS>;
     using ROCDataLinks        = std::array<DataLinkChannels,    readout::ReadoutChip::NUM_DATALINKS>;
     using GBTLinkROCs         = std::array<ROCDataLinks,        readout::GBTLink::NUM_READOUTCHIPS>;
-    using DetectorLinks       = std::array<GBTLinkROCs,         24>; // TODO: 24 links per CRU card, define this somewhere?
+    using CRULinkGBTs         = std::array<GBTLinkROCs,         24>; // TODO: 24 links per CRU card, define this somewhere?
+    using DetectorCRUs        = std::array<CRULinkGBTs,         2>; // TODO: un-hardcode # of CRUs
 
-    static DetectorLinks makeDefaultMapping() {
-      DetectorLinks mapping{};
-      for (auto& gbt : mapping) {
-        for (auto& roc : gbt) {
-          for (auto& lnk : roc) {
-            lnk.fill(ChannelCoordinates{-1, -1});
+    static DetectorCRUs makeDefaultMapping() {
+      DetectorCRUs mapping{};
+      for (auto& cru : mapping) {
+        for (auto& gbt : cru) {
+          for (auto& roc : gbt) {
+            for (auto& lnk : roc) {
+              lnk.fill(ChannelCoordinates{-1, -1});
+            }
           }
         }
       }
@@ -44,7 +46,7 @@ class Mapper {
       return mapping;
     }
 
-    DetectorLinks mMapping = makeDefaultMapping(); // will be a four-dimensional array of 2-tuples
+    DetectorCRUs mMapping = makeDefaultMapping(); // will be a five-dimensional array of 2-tuples
 };
 
 } // namespace o2::focal

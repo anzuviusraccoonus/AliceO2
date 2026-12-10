@@ -11,9 +11,6 @@ Mapper::Mapper(const std::string mapping) {
   init(mapping);
 }
 
-Mapper::~Mapper() {
-}
-
 void Mapper::init(const std::string mapping) {
   if (not std::filesystem::exists(mapping)) {
     LOGF(error, "File '%s' does not exist or can't be opened", mapping);
@@ -32,33 +29,48 @@ void Mapper::init(const std::string mapping) {
     }
 
     std::istringstream iss(line);
-    int row, col, gbt, roc, lnk, chn;
-    if (!(iss >> row >> col >> gbt >> roc >> lnk >> chn)) {
+    int row, col, cru, gbt, roc, lnk, chn;
+    if (!(iss >> row >> col >> cru >> gbt >> roc >> lnk >> chn)) {
       ++numBadLines;
       LOGF(warn, "Malformed line in mapping file (line: %d)", lineNumber);
       continue;
     }
-
-    mMapping[gbt][roc][lnk][chn].first  = row;
-    mMapping[gbt][roc][lnk][chn].second = col;
+    
+    mMapping.at(cru).at(gbt).at(roc).at(lnk).at(chn).first  = row;
+    mMapping.at(cru).at(gbt).at(roc).at(lnk).at(chn).second = col;
     ++numMappedChannels;
   }
 
-  constexpr size_t numChannels = 24 * readout::GBTLink::NUM_READOUTCHIPS *
-                                      readout::ReadoutChip::NUM_DATALINKS *
-                                      readout::DataLink::NUM_CHANNELS;
+  constexpr size_t numChannels = 24 * 2 * // 24 LpGBT links per CRU (HCal will have 2)
+                                 readout::GBTLink::NUM_READOUTCHIPS *
+                                 readout::ReadoutChip::NUM_DATALINKS *
+                                 readout::DataLink::NUM_CHANNELS;
 
   LOGF(info, "Finished loading mapping file. %d out of %d channels were mapped (%d malformed entries skipped)", numMappedChannels, numChannels, numBadLines);
 }
 
-int8_t Mapper::getRow(int gbtlink, int roc, int datalink, int channel) const {
-  return mMapping[gbtlink][roc][datalink][channel].first;
+int8_t Mapper::getRow(int cru, int gbt, int roc, int link, int chn) const {
+  return mMapping.at(cru)
+                 .at(gbt)
+                 .at(roc)
+                 .at(link)
+                 .at(chn)
+                 .first;
 }
 
-int8_t Mapper::getCol(int gbtlink, int roc, int datalink, int channel) const {
-  return mMapping[gbtlink][roc][datalink][channel].second;
+int8_t Mapper::getCol(int cru, int gbt, int roc, int link, int chn) const {
+  return mMapping.at(cru)
+                 .at(gbt)
+                 .at(roc)
+                 .at(link)
+                 .at(chn)
+                 .second;
 }
 
-std::pair<int8_t, int8_t> Mapper::getRowCol(int gbtlink, int roc, int datalink, int channel) const {
-  return mMapping[gbtlink][roc][datalink][channel];
+std::pair<int8_t, int8_t> Mapper::getRowCol(int cru, int gbt, int roc, int link, int chn) const {
+  return mMapping.at(cru)
+                 .at(gbt)
+                 .at(roc)
+                 .at(link)
+                 .at(chn);
 }
