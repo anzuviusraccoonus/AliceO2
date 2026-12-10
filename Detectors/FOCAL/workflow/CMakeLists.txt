@@ -12,6 +12,7 @@
 o2_add_library(FOCALWorkflow
   SOURCES
     src/RawDecoderSpec.cxx
+    src/H2GCROCDetectorHandler.cxx
   PUBLIC_LINK_LIBRARIES
     O2::Framework
     O2::DetectorsRaw

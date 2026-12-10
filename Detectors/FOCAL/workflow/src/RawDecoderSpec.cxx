@@ -3,6 +3,7 @@
 #include "DataFormatsFOCAL/EventData.h"
 #include "DataFormatsFOCAL/Readout.h"
 #include "DetectorsRaw/RDHUtils.h"
+#include "FOCALWorkflow/H2GCROCDetectorHandler.h"
 #include "FOCALWorkflow/RawDecoderSpec.h"
 #include "Framework/DataRefUtils.h"
 #include "Framework/InputRecordWalker.h"
@@ -11,20 +12,11 @@ using namespace o2::focal;
 using namespace o2::framework;
 
 void RawDecoderSpec::init(InitContext& ctx) {
-  // TODO: un-hardcode # of CRUs
-  for (int i = 0; i < 4; ++i) {
-    mDecoders.emplace_back();
-  }
+  mHCalHandler    = std::make_unique<H2GCROCDetectorHandler>(4);
 }
 
 void RawDecoderSpec::run(ProcessingContext& ctx) {
   size_t nMessages = 0;
-
-  // Resetting decoders removes any old events parsed
-  // Might not be the right thing to do? (if events cross timeframes)
-  for (auto& decoder : mDecoders) {
-    decoder.reset();
-  }
 
   // Loop over incoming messages
   for (const auto& msgData : framework::InputRecordWalker(ctx.inputs())) {
@@ -45,10 +37,9 @@ void RawDecoderSpec::run(ProcessingContext& ctx) {
     }
 
     gsl::span<const char> databuffer(msgData.payload, msgSize);
-    int pos = 0;
+    size_t pos = 0;
 
-    // Iterate over all pages in this message - essentially just removes
-    // headers and leaves detector payload in payloadBuffer
+    // Iterate over all pages in this message
     while (pos < databuffer.size()) {
       std::vector<char> payloadBuffer;
 
@@ -79,25 +70,31 @@ void RawDecoderSpec::run(ProcessingContext& ctx) {
                   << " | Stop bit: " << pageStopBit
                   << std::endl;
       }
+   
+      DetectorHandler* handler = nullptr;
 
-      std::copy(pagePayload.begin(), pagePayload.end(), std::back_inserter(payloadBuffer));
+      switch (pageFEEID) {
+        case 0xBEEF: // HCal
+          handler = mHCalHandler.get();
+          break;
+
+        case 0xCAFE: // Pads
+          handler = mPadsHandler.get();
+          break;
+
+        default:     // "All other FEEs are pixel FEEs" (doubt)
+          handler = mPixelsHandler.get();
+          break;
+      }
+
+      if (handler) {
+        handler->processPage(*rdh, pagePayload);
+      }
+
       pos += o2::raw::RDHUtils::getOffsetToNext(rdh);
-
-      mDecoders[pageCRUID].decodeBuffer(payloadBuffer);
     }
   }
 
-  size_t d = 0;
-  for (auto& decoder : mDecoders) {
-    std::vector<h2gcroc::CRUData> events = decoder.takeEvents();
-    for (auto& event : events) {
-      addEvent(d, std::move(event));
-    }
-
-    ++d;
-  }
-
-  prepareOutput();
   sendOutput(ctx);
 }
 
@@ -105,35 +102,9 @@ void RawDecoderSpec::endOfStream(EndOfStreamContext& ctx) {
 }
 
 void RawDecoderSpec::sendOutput(ProcessingContext& ctx) {
-
-  // Send events individually rather than as a collection to avoid
-  // sending a message that's too large
-  for (const auto& ev : mOutputEvents) {
-    ctx.outputs().snapshot(Output{o2::header::gDataOriginFOC, "EVENTDATA", 0},
-                           ev);
-  }
-
-  mOutputEvents.clear();
-}
-
-void RawDecoderSpec::addEvent(size_t cruID, h2gcroc::CRUData&& event) {
-  const auto ir = event.getInteractionRecord();
-  auto [it, inserted] = mPendingEvents.try_emplace(ir);
-  auto& combinedEvent = it->second;
-  if (inserted) {
-    combinedEvent.setInteractionRecord(ir);
-  }
-
-  combinedEvent.addCRUData(cruID, std::move(event));
-}
-
-void RawDecoderSpec::prepareOutput() {
-  mOutputEvents.clear();
-  mOutputEvents.reserve(mPendingEvents.size());
-  for (auto& entry : mPendingEvents) {
-    mOutputEvents.push_back(std::move(entry.second));
-  }
-  mPendingEvents.clear();
+  mHCalHandler->endTimeframe(ctx);
+  //mPadsHandler->endTimeframe(ctx);
+  //mPixelsHandler->endTimeframe(ctx);
 }
 
 DataProcessorSpec o2::focal::getRawDecoderSpec(bool debug) {
