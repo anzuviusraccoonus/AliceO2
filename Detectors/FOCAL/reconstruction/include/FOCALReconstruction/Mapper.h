@@ -7,7 +7,7 @@
 
 #include "DataFormatsFOCAL/Readout.h"
 
-namespace o2::focal
+namespace o2::focal::h2gcroc
 {
 
 class Mapper {
@@ -25,9 +25,9 @@ class Mapper {
 
     // maybe represent a channel address with one number instead of indexing every connection?
     using ChannelCoordinates  = std::pair<int8_t, int8_t>;
-    using DataLinkChannels    = std::array<ChannelCoordinates,  readout::DataLink::NUM_CHANNELS>;
-    using ROCDataLinks        = std::array<DataLinkChannels,    readout::ReadoutChip::NUM_DATALINKS>;
-    using GBTLinkROCs         = std::array<ROCDataLinks,        readout::GBTLink::NUM_READOUTCHIPS>;
+    using DataLinkChannels    = std::array<ChannelCoordinates,  DataLink::NUM_CHANNELS>;
+    using ROCDataLinks        = std::array<DataLinkChannels,    ReadoutChip::NUM_DATALINKS>;
+    using GBTLinkROCs         = std::array<ROCDataLinks,        GBTLink::NUM_READOUTCHIPS>;
     using CRULinkGBTs         = std::array<GBTLinkROCs,         24>; // TODO: 24 links per CRU card, define this somewhere?
     using DetectorCRUs        = std::array<CRULinkGBTs,         2>; // TODO: un-hardcode # of CRUs
 
@@ -49,6 +49,6 @@ class Mapper {
     DetectorCRUs mMapping = makeDefaultMapping(); // will be a five-dimensional array of 2-tuples
 };
 
-} // namespace o2::focal
+} // namespace o2::focal::h2gcroc
 
 #endif

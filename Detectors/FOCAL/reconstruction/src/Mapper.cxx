@@ -5,7 +5,7 @@
 
 #include "FOCALReconstruction/Mapper.h"
 
-using namespace o2::focal;
+using namespace o2::focal::h2gcroc;
 
 Mapper::Mapper(const std::string mapping) {
   init(mapping);
@@ -42,9 +42,9 @@ void Mapper::init(const std::string mapping) {
   }
 
   constexpr size_t numChannels = 24 * 2 * // 24 LpGBT links per CRU (HCal will have 2)
-                                 readout::GBTLink::NUM_READOUTCHIPS *
-                                 readout::ReadoutChip::NUM_DATALINKS *
-                                 readout::DataLink::NUM_CHANNELS;
+                                 GBTLink::NUM_READOUTCHIPS *
+                                 ReadoutChip::NUM_DATALINKS *
+                                 DataLink::NUM_CHANNELS;
 
   LOGF(info, "Finished loading mapping file. %d out of %d channels were mapped (%d malformed entries skipped)", numMappedChannels, numChannels, numBadLines);
 }

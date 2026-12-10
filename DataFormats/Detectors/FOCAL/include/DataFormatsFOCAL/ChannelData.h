@@ -6,7 +6,7 @@
 
 #include "DataFormatsFOCAL/DataStructs.h"
 
-namespace o2::focal 
+namespace o2::focal::h2gcroc 
 {
 
 enum class ChannelDataType {
@@ -42,6 +42,6 @@ class ChannelData {
     H2GCROCMode mMode;
 };
 
-} // namespace o2::focal
+} // namespace o2::focal::h2gcroc
 
 #endif

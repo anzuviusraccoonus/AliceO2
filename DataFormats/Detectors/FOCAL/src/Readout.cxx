@@ -1,7 +1,7 @@
 #include "DataFormatsFOCAL/Readout.h"
 
 using namespace o2::focal;
-using namespace o2::focal::readout;
+using namespace o2::focal::h2gcroc;
 
 void DataLink::setHeader(uint32_t data) {
   mHeader = DAQHeaderWord(data);

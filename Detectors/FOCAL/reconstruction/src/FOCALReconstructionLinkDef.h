@@ -15,6 +15,6 @@
 #pragma link off all classes;
 #pragma link off all functions;
 
-#pragma link C++ class o2::focal::Decoder + ;
+#pragma link C++ class o2::focal::h2gcroc::Decoder + ;
 
 #endif

@@ -9,7 +9,7 @@
 #include "DataFormatsFOCAL/Readout.h"
 #include "DataFormatsFOCAL/EventData.h"
 
-namespace o2::focal 
+namespace o2::focal::h2gcroc
 {
 
 /// \struct GBTLinkContext
@@ -55,7 +55,7 @@ class Decoder {
     /// \brief Get the decoded data for all events
     const std::vector<CRUData>& getEvents() const;
 
-    bool checkCRC(const readout::DataLink&);
+    bool checkCRC(const DataLink&);
 
     std::vector<CRUData> takeEvents();
   
@@ -69,6 +69,6 @@ class Decoder {
     std::vector<CRUData> mEvents;
 };
 
-} // namespace o2::focal
+} // namespace o2::focal::h2gcroc
 
 #endif 

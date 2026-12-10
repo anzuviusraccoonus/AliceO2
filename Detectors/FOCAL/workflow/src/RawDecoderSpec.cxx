@@ -22,7 +22,7 @@ void RawDecoderSpec::run(ProcessingContext& ctx) {
 
   // Resetting decoders removes any old events parsed
   // Might not be the right thing to do? (if events cross timeframes)
-  for (Decoder& decoder : mDecoders) {
+  for (auto& decoder : mDecoders) {
     decoder.reset();
   }
 
@@ -88,8 +88,8 @@ void RawDecoderSpec::run(ProcessingContext& ctx) {
   }
 
   size_t d = 0;
-  for (Decoder& decoder : mDecoders) {
-    std::vector<CRUData> events = decoder.takeEvents();
+  for (auto& decoder : mDecoders) {
+    std::vector<h2gcroc::CRUData> events = decoder.takeEvents();
     for (auto& event : events) {
       addEvent(d, std::move(event));
     }
@@ -116,7 +116,7 @@ void RawDecoderSpec::sendOutput(ProcessingContext& ctx) {
   mOutputEvents.clear();
 }
 
-void RawDecoderSpec::addEvent(size_t cruID, CRUData&& event) {
+void RawDecoderSpec::addEvent(size_t cruID, h2gcroc::CRUData&& event) {
   const auto ir = event.getInteractionRecord();
   auto [it, inserted] = mPendingEvents.try_emplace(ir);
   auto& combinedEvent = it->second;

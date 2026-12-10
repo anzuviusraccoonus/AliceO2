@@ -8,16 +8,16 @@
 #include "DataFormatsFOCAL/Constants.h"
 #include "DataFormatsFOCAL/Readout.h"
 
-namespace o2::focal
+namespace o2::focal::h2gcroc
 {
 
 class CRUSample {
   public:
-    readout::GBTLink& getGBTLink(size_t idx);
-    const readout::GBTLink& getGBTLink(size_t idx) const;
+    GBTLink& getGBTLink(size_t idx);
+    const GBTLink& getGBTLink(size_t idx) const;
 
   private:
-    std::array<readout::GBTLink, constants::NUM_GBTLINKS_PER_CRU> mGBTLinks;
+    std::array<GBTLink, constants::NUM_GBTLINKS_PER_CRU> mGBTLinks;
 
   ClassDefNV(CRUSample, 1);
 };
@@ -68,6 +68,6 @@ class EventData {
   ClassDefNV(EventData, 1);
 };
 
-} // namespace o2::focal
+} // namespace o2::focal::h2gcroc
 
 #endif

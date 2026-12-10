@@ -10,7 +10,7 @@
 #include "DataFormatsFOCAL/DataStructs.h"
 #include "DataFormatsFOCAL/ChannelData.h"
 
-namespace o2::focal::readout
+namespace o2::focal::h2gcroc
 {
   
   /// \class DataLink
@@ -42,7 +42,7 @@ namespace o2::focal::readout
       /// e.g. hasADC() and hasTOT(). The operating mode of the H2GCROC must be passed
       /// to this function as the interpretation of the raw data in the channel
       /// is dependent (partially) on this.
-      ChannelData getDecodedChannel(size_t index, o2::focal::H2GCROCMode mode) const;
+      ChannelData getDecodedChannel(size_t index, H2GCROCMode mode) const;
 
       /// \brief Construct and return an array containing the stored data on this link
       /// \return Array of words according to H2GCROC layout specifications
@@ -145,6 +145,6 @@ namespace o2::focal::readout
       std::array<ReadoutChip, NUM_READOUTCHIPS> mReadoutChips;
   };
 
-} // namespace o2::focal::readout
+} // namespace o2::focal::h2gcroc
 
 #endif
