@@ -15,41 +15,41 @@
 #pragma link off all classes;
 #pragma link off all functions;
 
-#pragma link C++ class o2::focal::Event + ;
-#pragma link C++ class o2::focal::PadLayerEvent + ;
-#pragma link C++ class o2::focal::PadLayerEvent::Header + ;
-#pragma link C++ class o2::focal::PadLayerEvent::Channel + ;
-#pragma link C++ class o2::focal::PadLayerEvent::TriggerWindow + ;
-#pragma link C++ class o2::focal::PixelLayerEvent + ;
-#pragma link C++ class o2::focal::PixelHit + ;
-#pragma link C++ class o2::focal::PixelChip + ;
-#pragma link C++ class o2::focal::PixelChipRecord + ;
-#pragma link C++ class o2::focal::TriggerRecord + ;
+#pragma link C++ class o2::focal::Event+;
+#pragma link C++ class o2::focal::PadLayerEvent+;
+#pragma link C++ class o2::focal::PadLayerEvent::Header+;
+#pragma link C++ class o2::focal::PadLayerEvent::Channel+;
+#pragma link C++ class o2::focal::PadLayerEvent::TriggerWindow+;
+#pragma link C++ class o2::focal::PixelLayerEvent+;
+#pragma link C++ class o2::focal::PixelHit+;
+#pragma link C++ class o2::focal::PixelChip+;
+#pragma link C++ class o2::focal::PixelChipRecord+;
+#pragma link C++ class o2::focal::TriggerRecord+;
 
-#pragma link C++ class std::vector < o2::focal::Event> + ;
-#pragma link C++ class std::vector < o2::focal::PadLayerEvent> + ;
-#pragma link C++ class std::vector < o2::focal::PixelHit> + ;
-#pragma link C++ class std::vector < o2::focal::PixelChip> + ;
-#pragma link C++ class std::vector < o2::focal::PixelChipRecord> + ;
-#pragma link C++ class std::vector < o2::focal::TriggerRecord> + ;
+#pragma link C++ class std::vector<o2::focal::Event>+;
+#pragma link C++ class std::vector<o2::focal::PadLayerEvent>+;
+#pragma link C++ class std::vector<o2::focal::PixelHit>+;
+#pragma link C++ class std::vector<o2::focal::PixelChip>+;
+#pragma link C++ class std::vector<o2::focal::PixelChipRecord>+;
+#pragma link C++ class std::vector<o2::focal::TriggerRecord>+;
 
-#pragma link C++ class o2::focal::h2gcroc::GBTLink + ;
-#pragma link C++ class o2::focal::h2gcroc::ReadoutChip + ;
-#pragma link C++ class o2::focal::h2gcroc::DataLink + ;
+#pragma link C++ class o2::focal::h2gcroc::GBTLink+;
+#pragma link C++ class o2::focal::h2gcroc::ReadoutChip+;
+#pragma link C++ class o2::focal::h2gcroc::DataLink+;
 
-#pragma link C++ struct o2::focal::h2gcroc::Word + ;
-#pragma link C++ struct o2::focal::h2gcroc::DAQHeaderWord + ;
-#pragma link C++ struct o2::focal::h2gcroc::DAQDataWord + ;
-#pragma link C++ struct o2::focal::h2gcroc::GBTLine + ;
+#pragma link C++ struct o2::focal::h2gcroc::Word+;
+#pragma link C++ struct o2::focal::h2gcroc::DAQHeaderWord+;
+#pragma link C++ struct o2::focal::h2gcroc::DAQDataWord+;
+#pragma link C++ struct o2::focal::h2gcroc::GBTLine+;
 
-#pragma link C++ class o2::focal::h2gcroc::Sample + ;
-#pragma link C++ class std::vector < o2::focal::h2gcroc::Sample> + ;
-#pragma link C++ class o2::focal::h2gcroc::EventData + ;
-#pragma link C++ class std::vector < o2::focal::h2gcroc::EventData> + ;
+#pragma link C++ class o2::focal::h2gcroc::CRUSample+;
+#pragma link C++ class o2::focal::h2gcroc::CRUData+;
+#pragma link C++ class o2::focal::h2gcroc::Sample+;
+#pragma link C++ class o2::focal::h2gcroc::EventData+;
 
-#pragma link C++ class o2::focal::h2gcroc::CRUSample + ;
-#pragma link C++ class std::vector < o2::focal::h2gcroc::CRUSample> + ;
-#pragma link C++ class o2::focal::h2gcroc::CRUData + ;
-#pragma link C++ class std::vector < o2::focal::h2gcroc::CRUData> + ;
+#pragma link C++ class std::vector<o2::focal::h2gcroc::CRUSample>+;
+#pragma link C++ class std::vector<o2::focal::h2gcroc::CRUData>+;
+#pragma link C++ class std::vector<o2::focal::h2gcroc::Sample>+;
+#pragma link C++ class std::vector<o2::focal::h2gcroc::EventData>+;
 
 #endif

@@ -4,8 +4,6 @@
 #include <array>
 #include <cstddef>
 #include <ranges>
-#include <span>
-
 
 #include "DataFormatsFOCAL/DataStructs.h"
 #include "DataFormatsFOCAL/ChannelData.h"

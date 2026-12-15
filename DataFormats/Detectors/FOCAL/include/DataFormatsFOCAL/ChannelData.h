@@ -1,7 +1,6 @@
 #ifndef ALICEO2_FOCAL_CHANNELDATA_H
 #define ALICEO2_FOCAL_CHANNELDATA_H
 
-
 #include <cstdint>
 
 #include "DataFormatsFOCAL/DataStructs.h"

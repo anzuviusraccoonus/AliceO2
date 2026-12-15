@@ -12,7 +12,7 @@ using namespace o2::focal;
 using namespace o2::framework;
 
 void RawDecoderSpec::init(InitContext& ctx) {
-  mHCalHandler    = std::make_unique<H2GCROCDetectorHandler>(4);
+  mHCalHandler = std::make_unique<H2GCROCDetectorHandler>(4);
 }
 
 void RawDecoderSpec::run(ProcessingContext& ctx) {
@@ -41,8 +41,6 @@ void RawDecoderSpec::run(ProcessingContext& ctx) {
 
     // Iterate over all pages in this message
     while (pos < databuffer.size()) {
-      std::vector<char> payloadBuffer;
-
       auto      rdh             = reinterpret_cast<const o2::header::RDHAny*>(databuffer.data() + pos);
       auto      ir              = o2::raw::RDHUtils::getTriggerIR(rdh);
       const int pageHeaderSize  = o2::raw::RDHUtils::getHeaderSize(rdh);
@@ -117,8 +115,8 @@ DataProcessorSpec o2::focal::getRawDecoderSpec(bool debug) {
                       ConcreteDataTypeMatcher{origin, o2::header::gDataDescriptionRawData}, 
                       Lifetime::Timeframe);
 
-  outputs.emplace_back(origin, "EVENTDATA", 0,
-                       Lifetime::Timeframe);
+  // Workflow outputs. TODO: implement for pads, pixels
+  outputs.emplace_back(origin, "HCALEVENTS", 0, Lifetime::Timeframe);
 
   return DataProcessorSpec{"FOCALRawDecoderSpec", inputs, outputs,
                            adaptFromTask<RawDecoderSpec>(debug),

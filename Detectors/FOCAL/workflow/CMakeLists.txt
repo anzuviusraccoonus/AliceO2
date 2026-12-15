@@ -20,9 +20,11 @@ o2_add_library(FOCALWorkflow
     O2::FOCALReconstruction
   )
 
-o2_add_executable(raw-decoder-workflow COMPONENT_NAME focal
-  SOURCES
+o2_add_executable(raw-decoder-workflow 
+  SOURCES 
     src/raw-decoder-workflow.cxx
-  PUBLIC_LINK_LIBRARIES
+  COMPONENT_NAME 
+    focal
+  PUBLIC_LINK_LIBRARIES 
     O2::FOCALWorkflow
   )

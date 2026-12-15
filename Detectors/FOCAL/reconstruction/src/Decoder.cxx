@@ -1,8 +1,8 @@
 #include <iostream>
-#include <iomanip>
 
 #include "CommonDataFormat/InteractionRecord.h"
 #include "Framework/Logger.h"
+
 #include "FOCALReconstruction/Decoder.h"
 #include "FOCALReconstruction/fast_crc32.h"
 
