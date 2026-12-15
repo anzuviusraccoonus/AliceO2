@@ -16,6 +16,11 @@ class H2GCROCDetectorHandler : public DetectorHandler {
     void endTimeframe(o2::framework::ProcessingContext& ctx) override;
 
   private:
+
+    /// \brief Takes parsed event data from one CRU to be combined later
+    /// \param cruID The ID of the CRU link that the data belongs to
+    /// \param data Parsed event data from a single CRU (= from one Decoder)
+    /// \see o2::focal::h2gcroc::Decoder
     void addCRUData(size_t cruID, h2gcroc::CRUData&& data);
 
     std::vector<h2gcroc::Decoder> mDecoders;

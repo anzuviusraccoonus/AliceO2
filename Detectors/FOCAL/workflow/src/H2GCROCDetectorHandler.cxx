@@ -22,6 +22,8 @@ void H2GCROCDetectorHandler::addCRUData(size_t cruID, h2gcroc::CRUData&& data) {
 }
 
 void H2GCROCDetectorHandler::endTimeframe(o2::framework::ProcessingContext& ctx) {
+
+  // On end-of-timeframe, we combine all the CRU fragments into one event
   for (size_t cruID = 0; cruID < mDecoders.size(); ++cruID) {
     std::vector<h2gcroc::CRUData> cruEvents = mDecoders[cruID].takeEvents();
 
@@ -30,9 +32,13 @@ void H2GCROCDetectorHandler::endTimeframe(o2::framework::ProcessingContext& ctx)
     }
   }
 
+  // Iterate over pending events and send them individually.
+  // Probably not the best approach, but sending the whole
+  // vector at once seems to be too large and makes the DPL complain.
+  // TODO: fix this? it seems quite slow.
   for (const auto& [ir, event] : mPendingEvents) {
     ctx.outputs().snapshot(framework::Output{o2::header::gDataOriginFOC,
-                                             "EVENTDATA", 0},
+                                             "HCALEVENTs", 0},
                            event);
   }
 

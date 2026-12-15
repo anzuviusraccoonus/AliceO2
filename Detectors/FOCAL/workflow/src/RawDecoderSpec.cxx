@@ -18,7 +18,7 @@ void RawDecoderSpec::init(InitContext& ctx) {
 void RawDecoderSpec::run(ProcessingContext& ctx) {
   size_t nMessages = 0;
 
-  // Loop over incoming messages
+  // Loop over incoming messages (HBFs)
   for (const auto& msgData : framework::InputRecordWalker(ctx.inputs())) {
     ++nMessages;
     
@@ -39,7 +39,7 @@ void RawDecoderSpec::run(ProcessingContext& ctx) {
     gsl::span<const char> databuffer(msgData.payload, msgSize);
     size_t pos = 0;
 
-    // Iterate over all pages in this message
+    // Iterate over all pages in this message (HBF)
     while (pos < databuffer.size()) {
       auto      rdh             = reinterpret_cast<const o2::header::RDHAny*>(databuffer.data() + pos);
       auto      ir              = o2::raw::RDHUtils::getTriggerIR(rdh);
