@@ -55,7 +55,7 @@ struct Event {
   ClassDefNV(Event, 1);
 };
 
-void flattenEvent(const EventData& input, records::Event& output);
+void flattenEvent(const o2::focal::h2gcroc::EventData& input, records::Event& output);
 
 } // namespace o2::focal::records
 

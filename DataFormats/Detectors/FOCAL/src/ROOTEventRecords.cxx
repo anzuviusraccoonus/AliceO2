@@ -2,7 +2,7 @@
 #include "DataFormatsFOCAL/ROOTEventRecords.h"
 
 using namespace o2::focal;
-using namespace o2::focal::readout;
+using namespace o2::focal::h2gcroc;
 
 void records::flattenEvent(const EventData& input, records::Event& output) {
   output.clear();

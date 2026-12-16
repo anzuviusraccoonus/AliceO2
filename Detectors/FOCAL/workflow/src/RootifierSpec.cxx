@@ -22,9 +22,12 @@ void RootifierSpec::run(ProcessingContext& ctx) {
   auto numParts = ctx.inputs().getNofParts(ctx.inputs().getPos("hcaldata"));
 
   for (size_t i = 0; i < numParts; ++i) {
-    auto event = ctx.inputs().get<EventData*>("hcaldata", i);
-    records::flattenEvent(*event, mEventRecord);
-    mTree->Fill();
+    auto events = ctx.inputs().get<std::vector<h2gcroc::EventData>*>("hcaldata", i);
+
+    for (const auto& event : *events) {
+      records::flattenEvent(event, mEventRecord);
+      mTree->Fill();
+    }
   }
 }
 
@@ -40,7 +43,7 @@ DataProcessorSpec o2::focal::getRootifierSpec() {
   std::vector<OutputSpec> outputs;
 
   inputs.emplace_back("hcaldata", 
-                      ConcreteDataTypeMatcher{origin, "EVENTDATA"});
+                      ConcreteDataTypeMatcher{origin, "HCALEVENTS"});
   
   return DataProcessorSpec{"FOCALRootifierSpec", inputs, outputs,
                            adaptFromTask<RootifierSpec>(),
