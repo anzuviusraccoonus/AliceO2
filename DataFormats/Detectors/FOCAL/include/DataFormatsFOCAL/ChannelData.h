@@ -26,6 +26,7 @@ enum class ChannelDataType {
 class ChannelData {
   public:
     ChannelData(DAQDataWord word, H2GCROCMode mode);
+    ChannelData(uint32_t word, H2GCROCMode mode);
 
     DAQDataWord raw() const;
     H2GCROCMode mode() const;

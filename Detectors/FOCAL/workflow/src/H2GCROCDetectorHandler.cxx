@@ -32,15 +32,12 @@ void H2GCROCDetectorHandler::endTimeframe(o2::framework::ProcessingContext& ctx)
     }
   }
 
-  // Iterate over pending events and send them individually.
-  // Probably not the best approach, but sending the whole
-  // vector at once seems to be too large and makes the DPL complain.
-  // TODO: fix this? it seems quite slow.
-  for (const auto& [ir, event] : mPendingEvents) {
-    ctx.outputs().snapshot(framework::Output{o2::header::gDataOriginFOC,
-                                             "HCALEVENTs", 0},
-                           event);
+  std::vector<h2gcroc::EventData> events;
+  events.reserve(mPendingEvents.size());
+  for (auto& [ir, event] : mPendingEvents) {
+    events.push_back(std::move(event));
   }
 
+  ctx.outputs().snapshot(framework::Output{o2::header::gDataOriginFOC, "HCALEVENTS", 0}, events);
   mPendingEvents.clear();
 }

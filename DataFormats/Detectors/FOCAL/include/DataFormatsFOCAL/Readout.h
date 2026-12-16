@@ -51,11 +51,11 @@ namespace o2::focal::h2gcroc
       std::array<uint32_t, NUM_WORDS> getWords() const;
 
     private:
-      DAQHeaderWord mHeader;
-      DAQDataWord mCommonMode;
-      DAQDataWord mCalibration;
-      DAQDataWord mCRC;
-      std::array<DAQDataWord, NUM_CHANNELS> mChannels;
+      uint32_t mHeader;
+      uint32_t mCommonMode;
+      uint32_t mCalibration;
+      uint32_t mCRC;
+      std::array<uint32_t, NUM_CHANNELS> mChannels;
   };
 
   /// \class ReadoutChip
