@@ -1,13 +1,13 @@
 #include <iostream>
-#include <iomanip>
 
 #include "CommonDataFormat/InteractionRecord.h"
 #include "Framework/Logger.h"
+
 #include "FOCALReconstruction/Decoder.h"
 #include "FOCALReconstruction/fast_crc32.h"
 
 using namespace o2::focal;
-using namespace o2::focal::readout;
+using namespace o2::focal::h2gcroc;
 
 void Decoder::reset() {
   mEvents.clear();
@@ -41,7 +41,7 @@ void Decoder::decodeBuffer(std::span<const char> buffer) {
   }
 }
 
-bool Decoder::checkCRC(const readout::DataLink& link) {
+bool Decoder::checkCRC(const DataLink& link) {
   uint32_t result = fast_crc32::calculate(link.getWords().data());
   if (!(result == link.getCRC())) {
     LOGF(error, "CRC checksum mismatch! Got: %08X Expected: %08X", link.getCRC().data, result);

@@ -9,16 +9,16 @@
 # granted to it by virtue of its status as an Intergovernmental Organization
 # or submit itself to any jurisdiction.
 
-o2_add_library(
-  FOCALReconstruction SOURCES
+o2_add_library(FOCALReconstruction 
+  SOURCES
     src/Decoder.cxx
     src/Mapper.cxx
   PUBLIC_LINK_LIBRARIES
     O2::DataFormatsFOCAL
-)
+  )
 
-o2_target_root_dictionary(
-  FOCALReconstruction HEADERS
-  include/FOCALReconstruction/Decoder.h
-  include/FOCALReconstruction/Mapper.h
+o2_target_root_dictionary(FOCALReconstruction 
+  HEADERS
+    include/FOCALReconstruction/Decoder.h
+    include/FOCALReconstruction/Mapper.h
 )

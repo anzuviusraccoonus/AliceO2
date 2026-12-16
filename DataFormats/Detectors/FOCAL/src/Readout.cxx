@@ -1,46 +1,46 @@
 #include "DataFormatsFOCAL/Readout.h"
 
 using namespace o2::focal;
-using namespace o2::focal::readout;
+using namespace o2::focal::h2gcroc;
 
 void DataLink::setHeader(uint32_t data) {
-  mHeader = DAQHeaderWord(data);
+  mHeader = data;
 }
 
 void DataLink::setCommonMode(uint32_t data) {
-  mCommonMode = DAQDataWord(data);
+  mCommonMode = data;
 }
 
 void DataLink::setCalibration(uint32_t data) {
-  mCalibration = DAQDataWord(data);
+  mCalibration = data;
 }
 
 void DataLink::setCRC(uint32_t data) {
-  mCRC = DAQDataWord(data);
+  mCRC = data;
 }
 
 void DataLink::setChannel(uint32_t data, size_t index) {
-  mChannels[index] = DAQDataWord(data);
+  mChannels[index] = data;
 }
 
 DAQHeaderWord DataLink::getHeader() const {
-  return mHeader;
+  return DAQHeaderWord{mHeader};
 }
 
 DAQDataWord DataLink::getCommonMode() const {
-  return mCommonMode;
+  return DAQDataWord{mCommonMode};
 }
 
 DAQDataWord DataLink::getCalibration() const {
-  return mCalibration;
+  return DAQDataWord{mCalibration};
 }
 
 DAQDataWord DataLink::getCRC() const {
-  return mCRC;
+  return DAQDataWord{mCRC};
 }
 
 DAQDataWord DataLink::getChannel(size_t index) const {
-  return mChannels[index];
+  return DAQDataWord{mChannels[index]};
 }
 
 ChannelData DataLink::getDecodedChannel(size_t index, H2GCROCMode mode) const {

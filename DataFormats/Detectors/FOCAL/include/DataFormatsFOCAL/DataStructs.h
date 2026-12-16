@@ -4,7 +4,7 @@
 #include <array>
 #include <cstdint>
 
-namespace o2::focal 
+namespace o2::focal::h2gcroc
 {
 
   /// \struct Word
@@ -83,6 +83,6 @@ namespace o2::focal
   /// \return GBTLineType with a non-Generic value if line matches criterion
   GBTLineType classify(const GBTLine& line);
 
-} // namespace o2::focal
+} // namespace o2::focal::h2gcroc
 
 #endif

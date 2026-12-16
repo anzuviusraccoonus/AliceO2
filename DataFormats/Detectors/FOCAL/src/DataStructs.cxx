@@ -1,8 +1,6 @@
 #include "DataFormatsFOCAL/DataStructs.h"
 
-
-namespace o2::focal
-{
+using namespace o2::focal::h2gcroc;
 
 bool isTriggerLine(const GBTLine& line) {
   return line.words[0] == 0xBBBBBBBB;
@@ -59,7 +57,7 @@ bool isPaddingLine(const GBTLine& line) {
           line.words[6] | line.words[7] ) == 0;
 }
 
-GBTLineType classify(const GBTLine& line) {
+GBTLineType o2::focal::h2gcroc::classify(const GBTLine& line) {
   if (isTriggerLine(line)) {
     return GBTLineType::Trigger;
   }
@@ -78,5 +76,3 @@ GBTLineType classify(const GBTLine& line) {
 
  return GBTLineType::Generic; 
 }
-
-} // namespace o2::focal

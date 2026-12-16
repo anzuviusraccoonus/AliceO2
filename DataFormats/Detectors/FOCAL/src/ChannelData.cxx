@@ -2,11 +2,13 @@
 
 #include "DataFormatsFOCAL/ChannelData.h"
 
-
-using namespace o2::focal;
+using namespace o2::focal::h2gcroc;
 
 ChannelData::ChannelData(DAQDataWord word, H2GCROCMode mode)
-                        : mWord(word), mMode(mode) {}
+  : mWord(word), mMode(mode) {}
+
+ChannelData::ChannelData(uint32_t word, H2GCROCMode mode)
+  : mWord(word), mMode(mode) {}
 
 DAQDataWord ChannelData::raw() const {
   return mWord;

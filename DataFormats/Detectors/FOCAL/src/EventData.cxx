@@ -1,13 +1,13 @@
 #include "DataFormatsFOCAL/EventData.h"
 
 using namespace o2::focal;
-using namespace o2::focal::readout;
+using namespace o2::focal::h2gcroc;
 
-readout::GBTLink& CRUSample::getGBTLink(size_t idx) {
+GBTLink& CRUSample::getGBTLink(size_t idx) {
   return mGBTLinks.at(idx);
 }
 
-const readout::GBTLink& CRUSample::getGBTLink(size_t idx) const {
+const GBTLink& CRUSample::getGBTLink(size_t idx) const {
   return mGBTLinks.at(idx);
 }
 

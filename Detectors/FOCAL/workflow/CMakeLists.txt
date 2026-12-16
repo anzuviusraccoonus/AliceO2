@@ -13,6 +13,7 @@ o2_add_library(FOCALWorkflow
   SOURCES
     src/RawDecoderSpec.cxx
     src/RootifierSpec.cxx
+    src/H2GCROCDetectorHandler.cxx
   PUBLIC_LINK_LIBRARIES
     O2::Framework
     O2::DetectorsRaw
@@ -20,10 +21,12 @@ o2_add_library(FOCALWorkflow
     O2::FOCALReconstruction
   )
 
-o2_add_executable(raw-decoder-workflow COMPONENT_NAME focal
-  SOURCES
+o2_add_executable(raw-decoder-workflow 
+  SOURCES 
     src/raw-decoder-workflow.cxx
-  PUBLIC_LINK_LIBRARIES
+  COMPONENT_NAME 
+    focal
+  PUBLIC_LINK_LIBRARIES 
     O2::FOCALWorkflow
   )
 
